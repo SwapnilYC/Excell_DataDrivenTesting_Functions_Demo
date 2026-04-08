@@ -10,6 +10,8 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
+import org.apache.poi.ss.usermodel.CellType;
+
 public class dataDriven {
 	public ArrayList<String> getDataOfTestcase(String testCaseHeaderName, String testCaseName, String sheetName,
 			String excellSheetDir) throws IOException {
@@ -76,7 +78,11 @@ public class dataDriven {
 				while (cell.hasNext()) {
 					Cell cellValue = cell.next();
 //					System.out.println(cellValue.getStringCellValue().trim());
-					dataList.add(cellValue.getStringCellValue().trim());
+					if (cellValue.getCellType() == CellType.STRING) {
+						dataList.add(cellValue.getStringCellValue().trim());
+					} else {
+						dataList.add(String.valueOf(cellValue.getNumericCellValue()));
+					}
 				}
 			}
 		}
