@@ -2,6 +2,7 @@ package extractDataUsingApachePOIDependency;
 
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Iterator;
 
 import org.apache.poi.ss.usermodel.Cell;
@@ -10,23 +11,23 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 public class dataDriven {
-
-	public static void main(String[] args) throws IOException {
-		// Now create a util method that access the excell file with dezired sheet
-		String rootDir = System.getProperty("user.dir");
-		String excellSheetDir = rootDir + "/ExcellData/DemoData.xlsx";
-		String sheetName = "Sheet1";
-		String testCaseHeaderName = "TestCase"; // Sheet1_DataField_2
-		String testCaseName = "purchase";
+	public ArrayList<String> getDataOfTestcase(String testCaseHeaderName, String testCaseName, String sheetName,
+			String excellSheetDir) throws IOException {
+		// Get sheet from excellWorkBook
 		XSSFSheet sheet = accessExcellSheet(excellSheetDir, sheetName);
-		if(sheet != null) {
+		ArrayList<String> dataList = new ArrayList<>();
+		// If sheet is present then get the testdata of Testcase from that sheet
+		if (sheet == null) {
+			return null;
+		} else {
 			int colNum = getRowsAndCellsFromSheet(sheet, testCaseHeaderName, testCaseName);
-			getDataForDeziredTestCase(colNum, sheet, testCaseName);
+			ArrayList<String> testData = getDataForDeziredTestCase(colNum, sheet, testCaseName, dataList);
+			return testData;
 		}
 	}
 
 // Get Sheet from ExcellSheet --------------------------------------------------------------------------------------------------------------
-	public static XSSFSheet accessExcellSheet(String excellFilePath, String sheetName) throws IOException {
+	public XSSFSheet accessExcellSheet(String excellFilePath, String sheetName) throws IOException {
 		FileInputStream fisObj = new FileInputStream(excellFilePath);
 		XSSFWorkbook workBook = new XSSFWorkbook(fisObj); // this accepts FileInputStream object as an argument
 		int totalSheets = workBook.getNumberOfSheets();
@@ -41,7 +42,7 @@ public class dataDriven {
 	}
 
 // First go to first row(generally its header) & find the cell which contains 'TestCase'. Save that column----------------------------------
-	public static int getRowsAndCellsFromSheet(XSSFSheet deziredSheet, String testCaseHeaderName, String testCaseName)
+	public int getRowsAndCellsFromSheet(XSSFSheet deziredSheet, String testCaseHeaderName, String testCaseName)
 			throws IOException {
 		if (deziredSheet == null)
 			return -1;
@@ -64,21 +65,24 @@ public class dataDriven {
 	}
 
 // Now traverse that column & find the cell having dezired test case name & extract the data
-	public static void getDataForDeziredTestCase(int colNumber, XSSFSheet deziredSheet, String testCaseName) {
+	public ArrayList<String> getDataForDeziredTestCase(int colNumber, XSSFSheet deziredSheet, String testCaseName,
+			ArrayList<String> dataList) {
 		Iterator<Row> rows = deziredSheet.rowIterator();
-		while(rows.hasNext()) {
+		while (rows.hasNext()) {
 			Row r = rows.next();
 			Cell c = r.getCell(colNumber);
-			if(c.getStringCellValue().equalsIgnoreCase(testCaseName)) {
+			if (c.getStringCellValue().equalsIgnoreCase(testCaseName)) {
 				Iterator<Cell> cell = r.cellIterator();
-				while(cell.hasNext()) {
+				while (cell.hasNext()) {
 					Cell cellValue = cell.next();
-					System.out.println(cellValue.getStringCellValue().trim());
+//					System.out.println(cellValue.getStringCellValue().trim());
+					dataList.add(cellValue.getStringCellValue().trim());
 				}
 			}
 		}
+		return dataList;
 	}
-	
+
 }
 
 /*
