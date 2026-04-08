@@ -17,9 +17,15 @@ public class dataDriven {
 		String excellSheetDir = rootDir + "/ExcellData/DemoData.xlsx";
 		String sheetName = "Sheet1";
 		String testCaseHeaderName = "TestCase"; // Sheet1_DataField_2
-		getRowsAndCellsFromSheet(excellSheetDir, sheetName, testCaseHeaderName);
+		String testCaseName = "purchase";
+		XSSFSheet sheet = accessExcellSheet(excellSheetDir, sheetName);
+		if(sheet != null) {
+			int colNum = getRowsAndCellsFromSheet(sheet, testCaseHeaderName, testCaseName);
+			getDataForDeziredTestCase(colNum, sheet, testCaseName);
+		}
 	}
 
+// Get Sheet from ExcellSheet --------------------------------------------------------------------------------------------------------------
 	public static XSSFSheet accessExcellSheet(String excellFilePath, String sheetName) throws IOException {
 		FileInputStream fisObj = new FileInputStream(excellFilePath);
 		XSSFWorkbook workBook = new XSSFWorkbook(fisObj); // this accepts FileInputStream object as an argument
@@ -34,12 +40,11 @@ public class dataDriven {
 		return null;
 	}
 
-	public static void getRowsAndCellsFromSheet(String excellFilePath, String sheetName, String testCaseHeaderName)
+// First go to first row(generally its header) & find the cell which contains 'TestCase'. Save that column----------------------------------
+	public static int getRowsAndCellsFromSheet(XSSFSheet deziredSheet, String testCaseHeaderName, String testCaseName)
 			throws IOException {
-		XSSFSheet deziredSheet = accessExcellSheet(excellFilePath, sheetName);
 		if (deziredSheet == null)
-			return;
-// First go to first row(generally its header) & find the cell which contains 'TestCase'. Save that column
+			return -1;
 		Iterator<Row> rows = deziredSheet.iterator();
 		Row headerRow = rows.next();
 		Iterator<Cell> cells = headerRow.cellIterator();
@@ -50,14 +55,30 @@ public class dataDriven {
 			if (cellValue.getStringCellValue().equalsIgnoreCase(testCaseHeaderName)) {
 				// reached the dezired column
 				colNumber = k;
-				System.out.println("'"+testCaseHeaderName+"' present in column: " + colNumber);
+				System.out.println("'" + testCaseHeaderName + "' present in column: " + colNumber);
 				break;
 			}
 			k++;
 		}
-// Once column is identified then scan entire column to identify purchase testcase row
+		return colNumber;
 	}
 
+// Now traverse that column & find the cell having dezired test case name & extract the data
+	public static void getDataForDeziredTestCase(int colNumber, XSSFSheet deziredSheet, String testCaseName) {
+		Iterator<Row> rows = deziredSheet.rowIterator();
+		while(rows.hasNext()) {
+			Row r = rows.next();
+			Cell c = r.getCell(colNumber);
+			if(c.getStringCellValue().equalsIgnoreCase(testCaseName)) {
+				Iterator<Cell> cell = r.cellIterator();
+				while(cell.hasNext()) {
+					Cell cellValue = cell.next();
+					System.out.println(cellValue.getStringCellValue().trim());
+				}
+			}
+		}
+	}
+	
 }
 
 /*
