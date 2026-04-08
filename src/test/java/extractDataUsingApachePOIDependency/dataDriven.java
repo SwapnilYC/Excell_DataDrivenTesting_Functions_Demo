@@ -11,6 +11,7 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.DataFormatter;
 
 public class dataDriven {
 	public ArrayList<String> getDataOfTestcase(String testCaseHeaderName, String testCaseName, String sheetName,
@@ -77,12 +78,8 @@ public class dataDriven {
 				Iterator<Cell> cell = r.cellIterator();
 				while (cell.hasNext()) {
 					Cell cellValue = cell.next();
-//					System.out.println(cellValue.getStringCellValue().trim());
-					if (cellValue.getCellType() == CellType.STRING) {
-						dataList.add(cellValue.getStringCellValue().trim());
-					} else {
-						dataList.add(String.valueOf(cellValue.getNumericCellValue()));
-					}
+					String valueTOAddInList = new DataFormatter().formatCellValue(cellValue);
+					dataList.add(valueTOAddInList);
 				}
 			}
 		}
